@@ -26,7 +26,7 @@
                     " Grid.ColumnSpan="2" HorizontalAlignment="Center">
             <Button Content="Clear" x:Name="buttonClear" Width="80" Height="30" Margin="5" Click="buttonClear_Click"/>
             <Button Content="Send" x:Name="buttonSend" Width="80" Height="30" Margin="5" Click="buttonSend_Click"/>
-            <Button Content="Test" x:Name="buttonText" Width="80" Height="30" Margin="5" Click="buttonText_Click"/>
+            <Button Content="Test" x:Name="buttonTest" Width="80" Height="30" Margin="5" Click="buttonTest_Click"/>
         </StackPanel>
     </Grid>
 </Window>

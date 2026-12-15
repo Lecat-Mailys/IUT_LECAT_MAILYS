@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <xc.h>
+#include <libpic30.h>
 #include "ChipConfig.h"
 #include "IO.h"
 #include "Timer.h"
@@ -15,8 +16,9 @@
 #include "Robot.h"
 #include "ADC.h"
 #include "main.h"
+#include "UART.h"
 
-extern int fact_vitesse=0;
+int fact_vitesse=0;
 int main(void) {
     //Initialisation oscillateur
     InitOscillator();
@@ -27,6 +29,7 @@ int main(void) {
     InitPWM();
     InitADC1();
     InitTimer4();
+    InitUART();
 
     LED_BLANCHE_1 = 0;
     LED_BLEUE_1 = 0;
@@ -46,7 +49,8 @@ int main(void) {
     //static int adcValue0;
     while (1) {
 
-
+        SendMessageDirect((unsigned char*) "Bonjour", 7);
+        __delay32(40000000);
         /* PWMSetSpeedConsigne(20,MOTEUR_GAUCHE);
          PWMSetSpeedConsigne(20,MOTEUR_DROIT);*/
         if(tps_btn>=60000){
