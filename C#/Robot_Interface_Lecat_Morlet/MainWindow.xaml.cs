@@ -8,6 +8,10 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
+using ExtendedSerialPort_NS;
+using System.Windows.Threading;
+
 namespace Robot_Interface_Lecat_Morlet
 {
     /// <summary>
@@ -16,21 +20,51 @@ namespace Robot_Interface_Lecat_Morlet
     public partial class MainWindow : Window
     {
         private bool colorbutton = false;
+        ExtendedSerialPort serialPort1;
+
         public MainWindow()
         {
             InitializeComponent();
+            serialPort1 = new ExtendedSerialPort("COM6", 115200, System.IO.Ports.Parity.None, 8, System.IO.Ports.StopBits.One);
+            serialPort1.DataReceived += SerialPort1_DataReceived;
+            serialPort1.Open();
+            String receivedText= textBoxReception.Text;
+            
+        DispatcherTimer timerAffichage;
+
+            timerAffichage = new DispatcherTimer();
+            timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
+            timerAffichage.Tick += TimerAffichage_Tick;
+            timerAffichage.Start();
         }
 
-      
+        private void TimerAffichage_Tick(object? sender, EventArgs e)
+        {
+            if (receivedText != "")
+            {
+
+            }
+        }
+
+        private void SerialPort1_DataReceived(object? sender, DataReceivedArgs e)
+        {
+        }
+
         private void sendmessage()
         {
-            if (textBoxEmission.Text == "\r\n")
-            {
-                textBoxEmission.Clear();
-                return;
-            }
-            textBoxReception.Text += "Recu : " + textBoxEmission.Text + "\n";
-            textBoxEmission.Clear();
+            serialPort1.WriteLine(textBoxEmission.Text);
+            textBoxEmission.Text = " ";
+
+
+
+
+
+
+
+
+
+
+
         }
 
         private void buttonSend_Click(object sender, RoutedEventArgs e)
