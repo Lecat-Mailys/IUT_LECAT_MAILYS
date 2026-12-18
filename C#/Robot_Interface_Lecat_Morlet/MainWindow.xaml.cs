@@ -73,7 +73,7 @@ namespace Robot_Interface_Lecat_Morlet
         private void sendmessage()
         {
             serialPort1.WriteLine(textBoxEmission.Text);
-            textBoxEmission.Text = " ";
+            textBoxEmission.Text = "";
 
         }
 

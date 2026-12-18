@@ -17,8 +17,11 @@
 #include "ADC.h"
 #include "main.h"
 #include "UART.h"
+#include "CB_TX1.h"
+#include "CB_RX1.h"
 
-int fact_vitesse=0;
+int fact_vitesse = 0;
+
 int main(void) {
     //Initialisation oscillateur
     InitOscillator();
@@ -49,22 +52,28 @@ int main(void) {
     //static int adcValue0;
     while (1) {
 
-        SendMessageDirect((unsigned char*) "Bonjour", 7);
-        __delay32(40000000);
+
+        int i;
+        for (i = 0; i < CB_RX1_GetDataSize(); i++) {
+            unsigned char c = CB_RX1_Get();
+            SendMessage(&c, 1);
+        }
+
+
         /* PWMSetSpeedConsigne(20,MOTEUR_GAUCHE);
          PWMSetSpeedConsigne(20,MOTEUR_DROIT);*/
-        if(tps_btn>=60000){
-            fact_vitesse=0;
+        if (tps_btn >= 60000) {
+            fact_vitesse = 0;
         }
-        if(BTN){
-            tps_btn=0;
-            fact_vitesse=1;
+        if (BTN) {
+            tps_btn = 0;
+            fact_vitesse = 1;
         }
 
         if (ADCIsConversionFinished() == 1) {
             ADCClearConversionFinishedFlag();
             result = ADCGetResult();
-            
+
             float volts = ((float) result [0])* 3.3 / 4096;
             robotState.distanceTelemetreExtremeGauche = 34 / volts - 5;
             volts = ((float) result [1])* 3.3 / 4096;
@@ -75,8 +84,8 @@ int main(void) {
             robotState.distanceTelemetreDroit = 34 / volts - 5;
             volts = ((float) result [4])* 3.3 / 4096;
             robotState.distanceTelemetreExtremeDroit = 34 / volts - 5;
-            
-             if (robotState.distanceTelemetreExtremeGauche <= 25) {
+
+            if (robotState.distanceTelemetreExtremeGauche <= 25) {
                 LED_BLANCHE_1 = 1;
             } else {
                 LED_BLANCHE_1 = 0;
@@ -162,7 +171,7 @@ void OperatingSystemLoop(void) {
         case STATE_TOURNE_SUR_PLACE_DROITE_EN_COURS:
             SetNextRobotStateInAutomaticMode();
             break;
-        case STATE_LEGER_DROITE : 
+        case STATE_LEGER_DROITE:
             PWMSetSpeedConsigne(10, MOTEUR_DROIT);
             PWMSetSpeedConsigne(20, MOTEUR_GAUCHE);
             stateRobot = STATE_LEGER_DROITE_EN_COURS;
@@ -170,7 +179,7 @@ void OperatingSystemLoop(void) {
         case STATE_LEGER_DROITE_EN_COURS:
             SetNextRobotStateInAutomaticMode();
             break;
-        case STATE_LEGER_GAUCHE : 
+        case STATE_LEGER_GAUCHE:
             PWMSetSpeedConsigne(20, MOTEUR_DROIT);
             PWMSetSpeedConsigne(10, MOTEUR_GAUCHE);
             stateRobot = STATE_LEGER_GAUCHE_EN_COURS;
@@ -186,184 +195,184 @@ void OperatingSystemLoop(void) {
 unsigned char nextStateRobot = 0;
 
 void SetNextRobotStateInAutomaticMode() {
-    unsigned char positionObstacle = PAS_D_OBSTACLE;
-    //éDtermination de la position des obstacles en fonction des ééètlmtres
-    if (    (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 25 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit > 25 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)) //Obstacle àdroite
-        positionObstacle = OBSTACLE_A_DROITE;
-    else if ((robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 25)||
-            (robotState.distanceTelemetreExtremeDroit > 25 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit  >25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)) //Obstacle àgauche
-        positionObstacle = OBSTACLE_A_GAUCHE;
-    else if ((robotState.distanceTelemetreExtremeDroit < 15&&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)) //Obstacle en face
-        positionObstacle = OBSTACLE_EN_FACE_GAUCHE;
-    else if ((robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            ||
-            (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit < 25 &&
-            robotState.distanceTelemetreCentre < 25 &&
-            robotState.distanceTelemetreGauche < 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-            )
-        positionObstacle = OBSTACLE_EN_FACE_DROITE;
-    else if ((robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)||
-            (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)) //pas d?obstacle
-        positionObstacle = PAS_D_OBSTACLE;
-    else if (robotState.distanceTelemetreExtremeDroit < 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche > 15)
-         positionObstacle = OBSTACLE_EXTREME_DROITE ;
-    else if (robotState.distanceTelemetreExtremeDroit > 15 &&
-            robotState.distanceTelemetreDroit > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&
-            robotState.distanceTelemetreGauche > 25 &&
-            robotState.distanceTelemetreExtremeGauche < 15)
-         positionObstacle = OBSTACLE_EXTREME_GAUCHE ;
-    //éDtermination de lé?tat àvenir du robot 
-    if (positionObstacle == PAS_D_OBSTACLE)
-        nextStateRobot = STATE_AVANCE;
-    else if (positionObstacle == OBSTACLE_A_DROITE)
-        nextStateRobot = STATE_TOURNE_GAUCHE;
-    else if (positionObstacle == OBSTACLE_A_GAUCHE)
-        nextStateRobot = STATE_TOURNE_DROITE;
-    else if (positionObstacle == OBSTACLE_EN_FACE_DROITE)
-        nextStateRobot = STATE_TOURNE_SUR_PLACE_GAUCHE;
-    else if (positionObstacle == OBSTACLE_EN_FACE_GAUCHE)
-        nextStateRobot = STATE_TOURNE_SUR_PLACE_DROITE;
-    else if (positionObstacle == OBSTACLE_EXTREME_DROITE)
-        nextStateRobot = STATE_LEGER_GAUCHE;
-    else if (positionObstacle == OBSTACLE_EXTREME_GAUCHE)
-        nextStateRobot = STATE_LEGER_DROITE;
-    //Si l?on n?est pas dans la transition de lé?tape en cours
-    if (nextStateRobot != stateRobot - 1)
-        stateRobot = nextStateRobot;
+    //    unsigned char positionObstacle = PAS_D_OBSTACLE;
+    //    //éDtermination de la position des obstacles en fonction des ééètlmtres
+    //    if (    (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 25 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 25 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)) //Obstacle àdroite
+    //        positionObstacle = OBSTACLE_A_DROITE;
+    //    else if ((robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 25)||
+    //            (robotState.distanceTelemetreExtremeDroit > 25 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit  >25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)) //Obstacle àgauche
+    //        positionObstacle = OBSTACLE_A_GAUCHE;
+    //    else if ((robotState.distanceTelemetreExtremeDroit < 15&&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)) //Obstacle en face
+    //        positionObstacle = OBSTACLE_EN_FACE_GAUCHE;
+    //    else if ((robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            ||
+    //            (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit < 25 &&
+    //            robotState.distanceTelemetreCentre < 25 &&
+    //            robotState.distanceTelemetreGauche < 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //            )
+    //        positionObstacle = OBSTACLE_EN_FACE_DROITE;
+    //    else if ((robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)||
+    //            (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)) //pas d?obstacle
+    //        positionObstacle = PAS_D_OBSTACLE;
+    //    else if (robotState.distanceTelemetreExtremeDroit < 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche > 15)
+    //         positionObstacle = OBSTACLE_EXTREME_DROITE ;
+    //    else if (robotState.distanceTelemetreExtremeDroit > 15 &&
+    //            robotState.distanceTelemetreDroit > 25 &&
+    //            robotState.distanceTelemetreCentre > 25 &&
+    //            robotState.distanceTelemetreGauche > 25 &&
+    //            robotState.distanceTelemetreExtremeGauche < 15)
+    //         positionObstacle = OBSTACLE_EXTREME_GAUCHE ;
+    //    //éDtermination de lé?tat àvenir du robot 
+    //    if (positionObstacle == PAS_D_OBSTACLE)
+    //        nextStateRobot = STATE_AVANCE;
+    //    else if (positionObstacle == OBSTACLE_A_DROITE)
+    //        nextStateRobot = STATE_TOURNE_GAUCHE;
+    //    else if (positionObstacle == OBSTACLE_A_GAUCHE)
+    //        nextStateRobot = STATE_TOURNE_DROITE;
+    //    else if (positionObstacle == OBSTACLE_EN_FACE_DROITE)
+    //        nextStateRobot = STATE_TOURNE_SUR_PLACE_GAUCHE;
+    //    else if (positionObstacle == OBSTACLE_EN_FACE_GAUCHE)
+    //        nextStateRobot = STATE_TOURNE_SUR_PLACE_DROITE;
+    //    else if (positionObstacle == OBSTACLE_EXTREME_DROITE)
+    //        nextStateRobot = STATE_LEGER_GAUCHE;
+    //    else if (positionObstacle == OBSTACLE_EXTREME_GAUCHE)
+    //        nextStateRobot = STATE_LEGER_DROITE;
+    //    //Si l?on n?est pas dans la transition de lé?tape en cours
+    //    if (nextStateRobot != stateRobot - 1)
+    //        stateRobot = nextStateRobot;
 }
